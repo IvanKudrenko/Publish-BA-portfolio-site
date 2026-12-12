@@ -25,10 +25,10 @@ These rules are mandatory across the entire website. They are not suggestions. D
 
 - Every Story year is large, thin, pale gray, editorial, and part of the composition.
 - Never render a Story year as tiny blue text, a small uppercase label, a badge, a pill, a chip, or eyebrow metadata.
-- Do not use tiny blue uppercase labels such as “My Story,” “Selected Work,” “Early Years,” “Currently,” or “Featured” above headings. If context is needed, use large pale-gray editorial type, normal secondary text, whitespace, or composition. Removing an eyebrow does not require replacing it with another label.
+- Never put a small decorative eyebrow immediately above a large heading, regardless of color, casing, weight, or component name. Keep genuine date information, captions, control labels, and other functional metadata where they are useful.
 - Story copy must add meaning that is not already visible in the photograph: why the moment matters, what changed, or how it connects to the next stage.
 - Story language stays short, human, factual, personal, and specific. Entries do not need identical text structures.
-- Preserve these approved directions: “It started with phones.”, “Ideas started becoming projects.”, “I started putting it into videos.”, “I started explaining my ideas.”, and “ActiView, presented.”
+- Use [the Story chronology](STORY_HISTORY.md) before assigning dates or rewriting a milestone. A photo date describes the image and does not establish when an interest or activity began.
 
 ## Anti-template hard failures
 
@@ -137,7 +137,7 @@ These rules are mandatory across the entire website. They are not suggestions. D
 - Hero: asymmetric text/photo composition, no card or decorative background. The tightly cropped Ivan/MacBook cutout stays secondary to the headline, with open space around the text and a visual anchor near the bottom of the first viewport.
 - Homepage order: Hero → Story → Projects → BA → Contact. “View my work” deliberately skips Story and lands on Projects.
 - Projects: a two-column desktop browsing grid and one-column phone layout. The original artwork is the visual; a title, short description, and at most one status follow it. The entire preview is a link.
-- Story: asymmetric editorial rows with varied image scale and short, factual copy. About uses real photographs in alternating photo/text compositions, with captions instead of numbered timeline UI.
+- Story: factual chapters with real photographs and generous date typography. On roomy desktops, the Time Wheel uses a viewport-edge scale and one large editorial period. An intentional wheel gesture targets the adjacent detent, with room for overshoot and direction changes. Preserve native entry, exit, keyboard, touch, and scrollbar movement. Keep the wheel free of duplicate navigation controls. Use a quiet reading-mode action near the chapter text, and keep every chapter directly linkable. Refer to relevant internal project pages using inline links. Narrow, short, reduced-motion, and script-free views show chronological rows. About remains a separate editorial reading page.
 - Buttons: reserved for contact actions; text links are preferred elsewhere.
 - Radius: 0 by default. Project artwork keeps its own geometry; photographs/screenshots use 6–10px when needed; functional menus use 8–12px; buttons use 6–10px.
 - Shadows: none on layout containers; project artwork may retain shadows already contained in the source image.
@@ -157,3 +157,12 @@ These rules are mandatory across the entire website. They are not suggestions. D
 
 - No decorative gradients, glass effects, glow, floating islands, card nesting, tag clouds, large pill navigation, repeated CTA rows, invented quotations, or identical feature-card grids.
 - Project colors remain solid identity accents. Legacy gradient buttons, pill metadata, large shadows, and older floating navigation treatments are restyled into the shared system.
+
+## Approved craft gates
+
+- **Button Craft:** use the full visible control as the activation target, keep focus visible, and check the rendered optical balance of text and icons. Use 8px vertical and 16px horizontal padding as a starting point for conventional text buttons. Keep touch hit areas near 44px when appropriate.
+- **Color Craft:** preserve the portfolio’s palette and semantic roles. Measure readable contrast against the rendered surface, including state changes, and provide a cue beyond color when a selection carries meaning.
+- **Forgiving Interactions:** choose stable targets and native semantics. Keep click-open menus available while the pointer crosses gaps. Support Escape, sensible focus return, keyboard activation, and native touch gestures. Introduce hover prediction or drag handling only where needed.
+- **Interaction Craft:** acknowledge press promptly and keep geometry stable through hover, press, focus, and activation. Respect reduced motion. Environmental reactions belong in optional, isolated experiments.
+
+The current Story is a portfolio-specific implementation for review. Its motion rationale and external reference records are in [the design plan](DESIGN_PLAN.md). These working motion choices do not add mandatory rules to the central BA system.

@@ -4,69 +4,54 @@ const navToggle = document.querySelector(".nav-toggle");
 const navLinks = [...document.querySelectorAll(".nav-link")];
 const navDestinations = [...document.querySelectorAll(".site-nav a")];
 const projectMenus = [...document.querySelectorAll(".nav-projects")];
-const homeLinks = [...document.querySelectorAll('a[href="#home"]')];
 const revealItems = document.querySelectorAll("[data-reveal]");
-const trackedSections = [...document.querySelectorAll("section[id], header[id]")];
-const isRootSectionsPage = Boolean(document.getElementById("home"));
-let lastSyncedHash = window.location.hash || "";
-let sectionTrackingReady = false;
+const trackedSections = [...document.querySelectorAll("section[id], header[id], [data-nav-anchor]")];
+const closeMenu = (menu, restoreFocus = false) => {
+  if (!menu.open) return;
+  menu.open = false;
+  const summary = menu.querySelector("summary");
+  if (restoreFocus) summary?.focus({ preventScroll: true });
+};
+
+const closeNavigation = () => {
+  if (!navToggle || !nav) return;
+  nav.classList.remove("is-open");
+  navToggle.setAttribute("aria-expanded", "false");
+};
 
 if (navToggle && nav) {
   navToggle.addEventListener("click", () => {
     const isOpen = nav.classList.toggle("is-open");
     navToggle.setAttribute("aria-expanded", String(isOpen));
+    if (!isOpen) projectMenus.forEach(menu => closeMenu(menu));
   });
-
-  navDestinations.forEach((link) => {
-    link.addEventListener("click", () => {
-      nav.classList.remove("is-open");
-      navToggle.setAttribute("aria-expanded", "false");
-      projectMenus.forEach((menu) => menu.removeAttribute("open"));
-    });
-  });
-
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      nav.classList.remove("is-open");
-      navToggle.setAttribute("aria-expanded", "false");
-      projectMenus.forEach((menu) => menu.removeAttribute("open"));
-    }
-  });
-
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 880) {
-      nav.classList.remove("is-open");
-      navToggle.setAttribute("aria-expanded", "false");
-    }
-  });
+  navDestinations.forEach(link => link.addEventListener("click", () => {
+    const focusWouldBeHidden = link === document.activeElement &&
+      nav.classList.contains("is-open") && !link.hash;
+    closeNavigation();
+    if (focusWouldBeHidden) navToggle.focus({ preventScroll: true });
+    projectMenus.forEach(menu => closeMenu(menu, menu.contains(document.activeElement) && !focusWouldBeHidden));
+  }));
 }
 
-document.addEventListener("click", (event) => {
-  projectMenus.forEach((menu) => {
-    if (!menu.contains(event.target)) {
-      menu.removeAttribute("open");
-    }
-  });
+window.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const openMenu = projectMenus.find(menu => menu.open);
+  if (openMenu) {
+    closeMenu(openMenu, true);
+  } else if (nav?.classList.contains("is-open")) {
+    closeNavigation();
+    navToggle?.focus({ preventScroll: true });
+  }
 });
 
-homeLinks.forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 820) closeNavigation();
+});
 
-    if (window.location.hash !== "#home") {
-      history.replaceState(null, "", "#home");
-      lastSyncedHash = "#home";
-    }
-
-    window.scrollTo({
-      top: 0,
-      behavior: "auto",
-    });
-
-    if (nav && navToggle) {
-      nav.classList.remove("is-open");
-      navToggle.setAttribute("aria-expanded", "false");
-    }
+document.addEventListener("click", event => {
+  projectMenus.forEach(menu => {
+    if (!menu.contains(event.target)) closeMenu(menu);
   });
 });
 
@@ -75,20 +60,10 @@ const updateHeaderState = () => {
   header.classList.toggle("scrolled", window.scrollY > 18);
 };
 
-const syncSectionHash = (sectionId) => {
-  if (!isRootSectionsPage || !sectionId || !sectionTrackingReady) return;
-
-  const nextHash = `#${sectionId}`;
-  if (window.location.hash === nextHash && lastSyncedHash === nextHash) return;
-
-  history.replaceState(null, "", nextHash);
-  lastSyncedHash = nextHash;
-};
-
 const updateActiveNavLink = () => {
   if (!trackedSections.length) return;
 
-  const offset = window.innerHeight * 0.22;
+  const offset = Math.max(window.innerHeight * .22, (header?.offsetHeight || 72) + 16);
   let currentId = trackedSections[0].dataset.nav || trackedSections[0].id;
 
   const isAtPageBottom =
@@ -115,56 +90,39 @@ const updateActiveNavLink = () => {
       href === `#${currentId}` ||
       href.endsWith(`#${currentId}`);
     link.classList.toggle("active", isActive);
+    if (isActive) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
   });
-
-  syncSectionHash(currentId);
 };
 
-updateHeaderState();
-
-requestAnimationFrame(() => {
-  const initialSection = window.location.hash
-    ? document.getElementById(window.location.hash.slice(1))
-    : null;
-
-  if (initialSection) {
-    const previousScrollBehavior = document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior = "auto";
-    const headerOffset = (header?.offsetHeight || 72) + 8;
-    window.scrollTo(0, Math.max(0, initialSection.offsetTop - headerOffset));
-    document.documentElement.style.scrollBehavior = previousScrollBehavior;
-  }
-
-  updateActiveNavLink();
-  sectionTrackingReady = true;
-});
-
-const navigationEntry = performance.getEntriesByType("navigation")[0];
-if (!window.location.hash && navigationEntry?.type !== "back_forward") {
-  window.scrollTo(0, 0);
-}
-
-window.addEventListener("scroll", () => {
+let navFrame = 0;
+const updateNavigation = () => {
+  navFrame = 0;
   updateHeaderState();
   updateActiveNavLink();
-});
+};
+
+const scheduleNavigation = () => {
+  if (!navFrame) navFrame = requestAnimationFrame(updateNavigation);
+};
+
+scheduleNavigation();
+window.addEventListener("scroll", scheduleNavigation, { passive: true });
+window.addEventListener("resize", scheduleNavigation);
+window.addEventListener("pageshow", scheduleNavigation);
 
 if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    {
-      threshold: 0.14,
-      rootMargin: "0px 0px -30px 0px",
+  // A quick jump can bring just the visible edge of a project into view.
+  // Reveal it on contact so partial cards stay visible and clickable.
+  const revealObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("is-visible");
+      revealObserver.unobserve(entry.target);
     }
-  );
+  });
 
+  document.documentElement.classList.add("reveal-enabled");
   revealItems.forEach((item) => revealObserver.observe(item));
 } else {
   revealItems.forEach((item) => item.classList.add("is-visible"));

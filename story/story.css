@@ -178,13 +178,12 @@
 
   .story-wheel-disc {
     position: absolute;
-    top: 50%;
+    top: calc(50% - var(--wheel-size) / 2);
     right: 12px;
     width: var(--wheel-size);
-    aspect-ratio: 1;
+    height: var(--wheel-size);
     border: 1px solid var(--hairline);
     border-radius: 50%;
-    translate: 0 -50%;
     pointer-events: none;
   }
 
@@ -194,7 +193,6 @@
     height: 100%;
     overflow: visible;
     color: #98989f;
-    transform: rotate(var(--dial-angle, 0deg));
   }
 
   .story-wheel::after {
@@ -204,6 +202,8 @@
     top: 50%;
     width: 18px;
     height: 2px;
+    /* Center the stroke on the same 50% axis as the rotating disc. */
+    translate: 0 -50%;
     background: var(--quiet);
     pointer-events: none;
   }

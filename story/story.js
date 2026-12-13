@@ -27,11 +27,11 @@
   const detentAngle = 24;
   const last = chapters.length - 1;
   const svgNS = "http://www.w3.org/2000/svg";
+  const ticks = document.createElementNS(svgNS, "g");
 
   function makeDisc() {
     const svg = document.createElementNS(svgNS, "svg");
     svg.setAttribute("viewBox", "0 0 400 400");
-    const ticks = document.createElementNS(svgNS, "g");
     for (let i = 0; i < 60; i++) {
       const tick = document.createElementNS(svgNS, "path");
       tick.setAttribute("d", i % 4 === 0 ? "M 384 200 H 398" : "M 392 200 H 398");
@@ -361,7 +361,11 @@
     scene.style.setProperty("--hero-copy-exit", ease(handoff / .63));
     scene.style.setProperty("--hero-photo-exit", photoExit);
     scene.style.setProperty("--dial-in", dial);
-    scene.style.setProperty("--dial-angle", (-position * detentAngle + (1 - dial) * 12) + "deg");
+    // Scroll positions are rounded, but a resting dial needs an exact angle.
+    const dialPosition = Math.abs(distance - detent(current)) <= 1 ? current : position;
+    const angle = -dialPosition * detentAngle + (1 - dial) * 12;
+    scene.style.setProperty("--dial-angle", angle + "deg");
+    ticks.setAttribute("transform", "rotate(" + angle + " 200 200)");
     paintYear(position);
 
     hero.inert = handoff >= .67 && !hero.contains(document.activeElement);
